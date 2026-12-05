@@ -26,7 +26,8 @@ target_link_libraries(aegis_concurrency
 
 # Main Executable
 add_executable(aegis
-    src/main.cpp
+    src/thread_pool.cpp
+    practice/std_function.cpp
 )
 
 target_link_libraries(aegis

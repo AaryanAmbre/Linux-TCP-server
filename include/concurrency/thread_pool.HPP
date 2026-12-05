@@ -30,7 +30,7 @@ private:
 
                 // Wait for work
                 condition.wait(lock, [this]
-                               { return stopping || tasks.empty(); });
+                               { return stopping || !tasks.empty(); });
 
                 // check shutdown
                 if (stopping && tasks.empty())
@@ -90,14 +90,19 @@ public:
         condition.notify_one();
     }
 
+
+    // destructor
     ~ThreadPool()
     {
         {
             std::lock_guard<std::mutex> lock(queue_mutex);
             stopping = true;
         }
+        // making sure all the threads are aware of server shutdown
         condition.notify_all();
 
+
+        //joining the worker thread to main thread after there work.
         for (std::thread &worker : workers)
         {
             if (worker.joinable())
