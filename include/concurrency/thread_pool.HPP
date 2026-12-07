@@ -7,7 +7,7 @@
 #include <mutex>
 #include <condition_variable>
 #include <stdexcept>
-
+#include<atomic>
 class ThreadPool
 {
 
@@ -17,7 +17,7 @@ private:
     std::mutex queue_mutex;
     std::condition_variable condition;
     bool stopping = false;
-
+    std::atomic<int>active_tasks{0};
     void worker_loop()
     {
         while (true)
@@ -41,11 +41,15 @@ private:
                 // Retrieve the task
                 task = std::move(tasks.front());
                 tasks.pop();
+
+                
             }
             // Execute outside the lock
             try
             {
+                ++active_tasks;
                 task();
+                --active_tasks;
             }
             catch (const std::exception &e)
             {
@@ -88,6 +92,7 @@ public:
             tasks.push(std::move(task));
         }
         condition.notify_one();
+        
     }
 
 
@@ -111,4 +116,5 @@ public:
             }
         }
     }
+    int activeCount() const { return active_tasks.load(); }
 };

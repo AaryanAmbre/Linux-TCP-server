@@ -11,23 +11,24 @@ find_package(Threads REQUIRED)
 
 # Thread Pool Library
 add_library(aegis_concurrency
-    src/thread_pool.cpp
+    INTERFACE
 )
 
 target_include_directories(aegis_concurrency
-    PUBLIC
+    INTERFACE
         ${PROJECT_SOURCE_DIR}/include
 )
 
 target_link_libraries(aegis_concurrency
-    PUBLIC
+    INTERFACE
         Threads::Threads
 )
 
 # Main Executable
 add_executable(aegis
-    src/thread_pool.cpp
-    practice/std_function.cpp
+    # src/thread_pool.cpp
+    src/main.cpp
+    # practice/std_function.cpp
 )
 
 target_link_libraries(aegis
@@ -36,7 +37,7 @@ target_link_libraries(aegis
 )
 
 # Compiler Warnings
-target_compile_options(aegis_concurrency PRIVATE
+target_compile_options(aegis_concurrency INTERFACE
     -Wall -Wextra -Wpedantic
 )
 

@@ -5,7 +5,7 @@
 #include <netinet/in.h>
 #include <unistd.h>
 #include <sys/socket.h>
-
+#include "../include/concurrency/thread_pool.HPP"
 // this will handle the communication of clients to server in seperate threads
 void handle_client(int client_fd)
 {
@@ -13,6 +13,9 @@ void handle_client(int client_fd)
     {
         // Receiving and sending data
         char buffer[1024]; // Temporary storage
+
+        // I/0 Blocking and epoll
+        //  auto flags = fcntl();
 
         // Receive data using recv()
         ssize_t bytes_recevied = recv(client_fd, buffer, sizeof(buffer), 0);
@@ -105,21 +108,25 @@ int main()
         close(server_fd);
         return 1;
     }
-
+    ThreadPool pool(4);
     while (true)
     {
+        
         // Accept a client
         sockaddr client_address{};
         socklen_t client_length = sizeof(client_address);
         int client_fd = accept(server_fd, reinterpret_cast<sockaddr *>(&client_address), &client_length);
+        std::cout << "New client. Active: " << pool.activeCount() << "\n";
         if (client_fd == -1)
         {
             perror("accept");
             close(server_fd);
             return 1;
         }
-        std::thread client_thread(handle_client, client_fd);
 
-        client_thread.detach();
+        pool.enqueue([client_fd]
+                     { handle_client(client_fd); });
+        std::cout<<"Client connected :"<<&client_address<<'\n';
+        
     }
 }
